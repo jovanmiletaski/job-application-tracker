@@ -21,7 +21,7 @@ export default function ListingError({
       </p>
       <button
         onClick={() => retry()}
-        className="bg-black px-4 py-2 rounded text-white cursos-pointer transition-colors hover:bg-zinc-800"
+        className="bg-black px-4 py-2 rounded text-white cursor-pointer transition-colors hover:bg-zinc-800"
       >
         Try again
       </button>

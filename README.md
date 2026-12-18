@@ -19,14 +19,15 @@ A web app for tracking job applications: which company, which position, where yo
 Listings are imported from public, key-free endpoints. Each source is one entry in
 [`lib/sources.ts`](lib/sources.ts):
 
-| Source                                                         | What it is                                                                                   | Notes                                                                                  |
-| -------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| [Arbeitnow](https://www.arbeitnow.com/api) | Job board API covering Germany and remote roles across Europe | No key required |
-| [Greenhouse](https://developers.greenhouse.io/job-board.html) | Applicant tracking system; each company's job board exposes its open roles as JSON | First-party data, open roles only; sources can filter by location |                                                  |
+| Source                                                        | What it is                                                                         | Boards used                                                                                                |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| [Greenhouse](https://developers.greenhouse.io/job-board.html) | Applicant tracking system; each company's job board exposes its open roles as JSON | Nordeus, Wolt, SumUp, N26, plus JetBrains and Databricks filtered to roles in Serbia                       |
+| [Arbeitnow](https://www.arbeitnow.com/api/job-board-api)      | European job board with a public JSON API                                          | One feed with roles from many companies; remote roles are shown with the location "Remote"                 |
 
-Adding a source means adding one entry to `SOURCES` and one function in
-[`lib/feed.ts`](lib/feed.ts) that maps the response to the shared `Listing` type.
-Nothing else changes.
+Adding a source means adding one entry to `SOURCES`, one function in
+[`lib/feed.ts`](lib/feed.ts) that maps the response to the shared `Listing` type, and
+one `case` in `fetchListings`. A new company on Greenhouse needs only the entry in
+`SOURCES`. Nothing else changes.
 
 ## Tech stack
 
@@ -75,8 +76,8 @@ This applies the migrations from `prisma/migrations` and generates the Prisma cl
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000), then go to **Browse job listings**
-and click **Refresh Listings** to import the first batch of job ads.
+Open [http://localhost:3000](http://localhost:3000), then go to **Listings**
+and click **Refresh** to import the first batch of job ads.
 
 ## Scripts
 
@@ -95,7 +96,7 @@ app/
   applications/
     [id]/page.tsx     Edit a single application
   listings/
-    page.tsx          Imported a job listings with filters
+    page.tsx          Imported job listings with filters
     error.tsx         Shown when a job source fails
   components/
     submit-button.tsx Submit button with a pending state
@@ -110,7 +111,9 @@ prisma/
 
 ## Roadmap
 
-- Edit an existing application
 - Filter applications by status
-- Follow-up reminders
-- More job sources (Lever boards, Arbeitnow)
+- Server-side validation of form input
+- Keep refreshing the other sources when one of them fails
+- Pagination for listings (currently the 50 most recent are shown)
+- Confirmation before deleting an application
+- More job sources (Lever boards)
